@@ -296,3 +296,25 @@ def test_course_study_task_idempotency(client):
     assert one.json()["id"] == two.json()["id"]
     tasks = client.get("/api/courses/任务课/tasks", headers=auth()).json()["tasks"]
     assert len(tasks) == 1 and tasks[0]["status"] == "pending"
+
+
+def test_api_responses_are_not_cacheable(client: TestClient) -> None:
+    created = client.post("/api/courses", headers=auth(), json={"name": "缓存保护"})
+    assert created.status_code == 200, created.text
+
+    endpoints = [
+        ("/api/health", {}),
+        ("/api/courses", auth()),
+        ("/api/courses/缓存保护/state", auth()),
+        ("/api/courses/缓存保护/overview", auth()),
+        ("/api/courses/缓存保护/chat/history", auth()),
+        ("/api/courses/缓存保护/study-plan", auth()),
+        ("/api/courses/缓存保护/flashcards", auth()),
+        ("/api/courses/缓存保护/tasks", auth()),
+        ("/api/courses", {}),  # authentication failures must also be non-cacheable
+    ]
+    for path, headers in endpoints:
+        response = client.get(path, headers=headers)
+        assert "no-store" in response.headers.get("Cache-Control", "").lower(), (
+            path, response.status_code, response.headers
+        )
