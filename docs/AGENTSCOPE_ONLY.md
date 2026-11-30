@@ -22,3 +22,8 @@
 - Reconcile old v4 host-specific prompt/skill documents into framework-agnostic teaching resources; remove obsolete host adapters after migrating their useful learning content.
 - Add real-provider E2E (normal classroom + two independent tutors) before stable.
 - Evaluate opt-in AgentScope model router and TeamPipeline against bounded turn-by-turn tutoring; do not introduce uncontrolled agent loops or duplicate memory stores.
+
+
+## HTTP cache privacy
+
+All responses under `/api/` are sent with `Cache-Control: no-store`, including authenticated course data and authentication errors. The FastAPI middleware applies this uniformly so newly added API routes do not silently rely on route-by-route header handling. Static assets are outside this API policy. This directive reduces browser and intermediary HTTP caching; it is not a substitute for workspace permissions, encryption, or the local-only deployment boundary.

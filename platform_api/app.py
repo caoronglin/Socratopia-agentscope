@@ -25,6 +25,14 @@ from scripts.lib.prep import prep_status, check_prep, prep_path
 api = FastAPI(title="Socratopia API", version="5.0.0-alpha.8", docs_url=None, redoc_url=None)
 
 
+@api.middleware("http")
+async def prevent_api_caching(request, call_next):
+    response = await call_next(request)
+    if request.url.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 def root_dir() -> Path:
     return Path(os.environ.get("SOCRATOPIA_ROOT", ".")).resolve()
 
